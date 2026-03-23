@@ -1,53 +1,65 @@
-import { StrictMode } from "react";
+import React, { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App.tsx";
 
 import { PrivyProvider } from "@privy-io/react-auth";
-import { toSolanaWalletConnectors } from "@privy-io/react-auth/solana";
-import { createSolanaRpc, createSolanaRpcSubscriptions } from "@solana/kit";
+
+type ErrorBoundaryProps = {
+  children: React.ReactNode;
+};
+
+type ErrorBoundaryState = {
+  error: Error | null;
+};
+
+class ErrorBoundary extends React.Component<
+  ErrorBoundaryProps,
+  ErrorBoundaryState
+> {
+  state: ErrorBoundaryState = { error: null };
+
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return { error };
+  }
+
+  componentDidCatch(error: Error, info: React.ErrorInfo) {
+    console.error("App crashed:", error, info);
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <div style={{ padding: 24, fontFamily: "sans-serif", color: "#111" }}>
+          <h1 style={{ fontSize: 24, marginBottom: 12 }}>App failed to load</h1>
+          <p style={{ marginBottom: 12 }}>
+            Open the browser console and send me the error.
+          </p>
+          <pre
+            style={{
+              whiteSpace: "pre-wrap",
+              wordBreak: "break-word",
+              background: "#f5f5f5",
+              padding: 12,
+              borderRadius: 8,
+            }}
+          >
+            {String(this.state.error?.stack || this.state.error?.message || this.state.error)}
+          </pre>
+        </div>
+      );
+    }
+
+    return this.props.children;
+  }
+}
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <PrivyProvider
-      appId={import.meta.env.VITE_PRIVY_APP_ID!}
-      config={{
-        embeddedWallets: {
-          ethereum: {
-            createOnLogin: "users-without-wallets",
-          },
-          solana: {
-            createOnLogin: "users-without-wallets",
-          },
-        },
-        appearance: { walletChainType: "ethereum-and-solana" },
-        externalWallets: { solana: { connectors: toSolanaWalletConnectors() } },
-        solana: {
-          // @ts-expect-error - false negative
-          rpcs: {
-            "solana:mainnet": {
-              rpc: createSolanaRpc(
-                import.meta.env.VITE_SOLANA_MAINNET_RPC_URL ||
-                  "https://api.mainnet-beta.solana.com",
-              ),
-              rpcSubscriptions: createSolanaRpcSubscriptions(
-                import.meta.env.VITE_SOLANA_MAINNET_RPC_URL?.replace(
-                  "http",
-                  "ws",
-                ) || "wss://api.mainnet-beta.solana.com",
-              ),
-            },
-            "solana:devnet": {
-              rpc: createSolanaRpc("https://api.devnet.solana.com"),
-              rpcSubscriptions: createSolanaRpcSubscriptions(
-                "wss://api.devnet.solana.com",
-              ),
-            },
-          },
-        },
-      }}
-    >
-      <App />
-    </PrivyProvider>
+    <ErrorBoundary>
+      <PrivyProvider appId={import.meta.env.VITE_PRIVY_APP_ID!}>
+        <App />
+      </PrivyProvider>
+    </ErrorBoundary>
   </StrictMode>,
 );
