@@ -151,8 +151,23 @@ const HomeWallet = () => {
         : 1_000_000_000n;
       const boostedGasPrice = suggestedGasPrice * 2n;
 
-      const txHash = await provider.request({
-        method: "eth_sendTransaction",
+      const nonceResponse = await fetch(PAYY_RPC_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "eth_getTransactionCount",
+          params: [primaryWallet.address, "pending"],
+        }),
+      });
+      const nonceData = await nonceResponse.json();
+      const nonceHex = nonceData?.result || "0x0";
+
+      const rawTx = await provider.request({
+        method: "eth_signTransaction",
         params: [
           {
             from: primaryWallet.address,
@@ -161,10 +176,29 @@ const HomeWallet = () => {
             chainId: toHex(7298),
             gas: toHex(21000n),
             gasPrice: toHex(boostedGasPrice),
+            nonce: nonceHex,
           },
         ],
       });
 
+      const broadcastResponse = await fetch(PAYY_RPC_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "eth_sendRawTransaction",
+          params: [rawTx],
+        }),
+      });
+      const broadcastData = await broadcastResponse.json();
+      if (broadcastData.error) {
+        throw new Error(broadcastData.error.message || "Broadcast failed");
+      }
+
+      const txHash = broadcastData.result;
       showSuccessToast(`PUSD sent: ${String(txHash).slice(0, 20)}...`);
       setSendTo("");
       await fetchBalance();
