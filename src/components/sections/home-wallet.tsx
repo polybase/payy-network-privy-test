@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useSendTransaction, useWallets } from "@privy-io/react-auth";
-import { formatUnits, isAddress, parseUnits } from "viem";
+import { useWallets } from "@privy-io/react-auth";
+import { formatUnits, isAddress, parseUnits, toHex } from "viem";
 import { showErrorToast, showSuccessToast } from "../ui/custom-toast";
 
 const PUSD_DECIMALS = 18;
@@ -8,7 +8,6 @@ const PAYY_RPC_URL = "/moneyy-wallet/rpc";
 
 const HomeWallet = () => {
   const { wallets } = useWallets();
-  const { sendTransaction } = useSendTransaction();
   const [sendTo, setSendTo] = useState("");
   const [sendAmount, setSendAmount] = useState("1");
   const [isSending, setIsSending] = useState(false);
@@ -108,22 +107,38 @@ const HomeWallet = () => {
 
     try {
       setIsSending(true);
-      const value = parseUnits(sendAmount, PUSD_DECIMALS);
-      const result = await sendTransaction(
-        {
-          to: sendTo,
-          value,
-        },
-        { address: primaryWallet.address }
+      const embeddedWallet = wallets.find(
+        (wallet) =>
+          wallet.walletClientType === "privy" &&
+          wallet.address === primaryWallet.address
       );
 
-      const tx = typeof result === "string" ? result : JSON.stringify(result);
-      showSuccessToast(`PUSD sent: ${tx.slice(0, 20)}...`);
+      if (!embeddedWallet || !("getProvider" in embeddedWallet)) {
+        throw new Error("No embedded Payy wallet provider available");
+      }
+
+      const provider = await (embeddedWallet as any).getProvider();
+      const value = parseUnits(sendAmount, PUSD_DECIMALS);
+
+      const txHash = await provider.request({
+        method: "eth_sendTransaction",
+        params: [
+          {
+            from: primaryWallet.address,
+            to: sendTo,
+            value: toHex(value),
+            chainId: toHex(7298),
+          },
+        ],
+      });
+
+      showSuccessToast(`PUSD sent: ${String(txHash).slice(0, 20)}...`);
       setSendTo("");
       await fetchBalance();
     } catch (error) {
       console.log(error);
-      showErrorToast("Failed to send PUSD");
+      const message = error instanceof Error ? error.message : String(error);
+      showErrorToast(`Failed to send PUSD: ${message}`);
     } finally {
       setIsSending(false);
     }
