@@ -15,7 +15,11 @@ const HomeWallet = () => {
   const [isLoadingBalance, setIsLoadingBalance] = useState(false);
 
   const primaryWallet = useMemo(() => {
-    return wallets[0];
+    return (
+      wallets.find((wallet) => wallet.walletClientType === "privy") ||
+      wallets.find((wallet) => wallet.walletClientType === "privy_v2") ||
+      wallets[0]
+    );
   }, [wallets]);
 
   const fetchBalance = useCallback(async () => {
@@ -107,14 +111,23 @@ const HomeWallet = () => {
 
     try {
       setIsSending(true);
-      const embeddedWallet = wallets.find(
-        (wallet) =>
-          wallet.walletClientType === "privy" &&
-          wallet.address === primaryWallet.address
-      );
+      const embeddedWallet =
+        wallets.find(
+          (wallet) =>
+            wallet.address === primaryWallet.address &&
+            (wallet.walletClientType === "privy" ||
+              wallet.walletClientType === "privy_v2")
+        ) ||
+        wallets.find(
+          (wallet) =>
+            wallet.walletClientType === "privy" ||
+            wallet.walletClientType === "privy_v2"
+        );
 
       if (!embeddedWallet || !("getProvider" in embeddedWallet)) {
-        throw new Error("No embedded Payy wallet provider available");
+        throw new Error(
+          `No embedded Payy wallet provider available (wallet type: ${String(primaryWallet.walletClientType)})`
+        );
       }
 
       const provider = await (embeddedWallet as any).getProvider();
