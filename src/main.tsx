@@ -1,33 +1,37 @@
 import React, { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { defineChain } from "viem";
+import { addRpcUrlOverrideToChain } from "@privy-io/chains";
 import "./index.css";
 import App from "./App.tsx";
 
 import { PrivyProvider } from "@privy-io/react-auth";
 
-const payyTestnet = defineChain({
-  id: 7298,
-  name: "Payy Network Testnet",
-  network: "payy-testnet",
-  nativeCurrency: {
-    decimals: 18,
-    name: "Payy USD",
-    symbol: "PUSD",
-  },
-  rpcUrls: {
-    default: {
-      http: ["https://rpc.testnet.payy.network"],
+const payyTestnet = addRpcUrlOverrideToChain(
+  defineChain({
+    id: 7298,
+    name: "Payy Network Testnet",
+    network: "payy-testnet",
+    nativeCurrency: {
+      decimals: 18,
+      name: "Payy USD",
+      symbol: "PUSD",
     },
-  },
-  blockExplorers: {
-    default: {
-      name: "Payy Blockscout",
-      url: "https://blockscout.testnet.payy.network",
+    rpcUrls: {
+      default: {
+        http: ["https://rpc.testnet.payy.network"],
+      },
     },
-  },
-  testnet: true,
-});
+    blockExplorers: {
+      default: {
+        name: "Payy Blockscout",
+        url: "https://blockscout.testnet.payy.network",
+      },
+    },
+    testnet: true,
+  }),
+  "https://rpc.testnet.payy.network"
+);
 
 type ErrorBoundaryProps = {
   children: React.ReactNode;
