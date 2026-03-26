@@ -133,23 +133,7 @@ const HomeWallet = () => {
       const provider = await (embeddedWallet as any).getEthereumProvider();
       const value = parseUnits(sendAmount, PUSD_DECIMALS);
 
-      const gasPriceResponse = await fetch(PAYY_RPC_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: 1,
-          method: "eth_gasPrice",
-          params: [],
-        }),
-      });
-      const gasPriceData = await gasPriceResponse.json();
-      const suggestedGasPrice = gasPriceData?.result
-        ? BigInt(gasPriceData.result)
-        : 1_000_000_000n;
-      const boostedGasPrice = suggestedGasPrice * 2n;
+      const zeroGasPrice = 0n;
 
       const nonceResponse = await fetch(PAYY_RPC_URL, {
         method: "POST",
