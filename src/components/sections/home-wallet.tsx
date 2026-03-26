@@ -4,7 +4,7 @@ import { formatUnits, isAddress, parseUnits } from "viem";
 import { showErrorToast, showSuccessToast } from "../ui/custom-toast";
 
 const PUSD_DECIMALS = 18;
-const PAYY_RPC_URL = "https://rpc.testnet.payy.network";
+const PAYY_RPC_URL = "/moneyy-wallet/rpc";
 
 const HomeWallet = () => {
   const { wallets } = useWallets();
