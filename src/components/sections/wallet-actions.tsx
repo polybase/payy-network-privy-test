@@ -6,32 +6,12 @@ import {
   useSignTransaction as useSignTransactionEvm,
   useSignTypedData,
 } from "@privy-io/react-auth";
-import {
-  useSignAndSendTransaction as useSendTransactionSolana,
-  useSignMessage as useSignMessageSolana,
-  useSignTransaction as useSignTransactionSolana,
-  useWallets as useWalletsSolana,
-} from "@privy-io/react-auth/solana";
-import bs58 from "bs58";
-import {
-  address,
-  appendTransactionMessageInstruction,
-  compileTransaction,
-  createNoopSigner,
-  createSolanaRpc,
-  createTransactionMessage,
-  getBase64EncodedWireTransaction,
-  pipe,
-  setTransactionMessageFeePayer,
-  setTransactionMessageLifetimeUsingBlockhash,
-} from "@solana/kit";
-import { getTransferSolInstruction } from "@solana-program/system";
 import Section from "../reusables/section";
 import { showSuccessToast, showErrorToast } from "../ui/custom-toast";
 
 type WalletInfo = {
   address: string;
-  type: "ethereum" | "solana";
+  type: "ethereum";
   name: string;
 };
 
@@ -41,27 +21,14 @@ const WalletActions = () => {
   const { sendTransaction: sendTransactionEvm } = useSendTransactionEvm();
   const { signTypedData } = useSignTypedData();
   const { wallets: walletsEvm } = useWallets();
-  const { signMessage: signMessageSolana } = useSignMessageSolana();
-  const { signTransaction: signTransactionSolana } = useSignTransactionSolana();
-  const { signAndSendTransaction: sendTransactionSolana } =
-    useSendTransactionSolana();
-  const { wallets: walletsSolana } = useWalletsSolana();
 
   const allWallets = useMemo((): WalletInfo[] => {
-    const evmWallets: WalletInfo[] = walletsEvm.map((wallet) => ({
+    return walletsEvm.map((wallet) => ({
       address: wallet.address,
       type: "ethereum" as const,
       name: wallet.address,
     }));
-
-    const solanaWallets: WalletInfo[] = walletsSolana.map((wallet) => ({
-      address: wallet.address,
-      type: "solana" as const,
-      name: wallet.address,
-    }));
-
-    return [...evmWallets, ...solanaWallets];
-  }, [walletsEvm, walletsSolana]);
+  }, [walletsEvm]);
 
   const [selectedWallet, setSelectedWallet] = useState<WalletInfo | null>(null);
 
@@ -71,16 +38,13 @@ const WalletActions = () => {
     }
   }, [allWallets, selectedWallet]);
 
-  const isEvmWallet = selectedWallet?.type === "ethereum";
-  const isSolanaWallet = selectedWallet?.type === "solana";
-
   const handleSignMessageEvm = async () => {
-    if (!isEvmWallet || !selectedWallet) {
-      showErrorToast("Please select an Ethereum wallet");
+    if (!selectedWallet) {
+      showErrorToast("Please select a Payy wallet");
       return;
     }
     try {
-      const message = "Hello, world!";
+      const message = "Hello from Moneyy Wallet on Payy";
       const { signature } = await signMessageEvm(
         { message },
         { address: selectedWallet.address }
@@ -92,48 +56,14 @@ const WalletActions = () => {
     }
   };
 
-  const handleSignMessageSolana = async () => {
-    if (!isSolanaWallet || !selectedWallet) {
-      showErrorToast("Please select a Solana wallet");
-      return;
-    }
-
-    const wallet = walletsSolana.find(
-      (v) => v.address === selectedWallet.address
-    );
-
-    if (!wallet) {
-      showErrorToast("Could not find the selected Solana wallet");
-      return;
-    }
-
-    try {
-      const message = "Hello world";
-      const signatureUint8Array = await signMessageSolana({
-        message: new TextEncoder().encode(message),
-        wallet,
-        options: {
-          uiOptions: {
-            title: "Sign this message",
-          },
-        },
-      });
-      const signature = bs58.encode(signatureUint8Array.signature);
-      showSuccessToast(`Solana Message signed: ${signature.slice(0, 10)}...`);
-    } catch (error) {
-      console.log(error);
-      showErrorToast("Failed to sign Solana message");
-    }
-  };
-
   const handleSignTransactionEvm = async () => {
-    if (!isEvmWallet || !selectedWallet) {
-      showErrorToast("Please select an Ethereum wallet");
+    if (!selectedWallet) {
+      showErrorToast("Please select a Payy wallet");
       return;
     }
     try {
       const transaction = await signTransactionEvm(
-        { to: "0xE3070d3e4309afA3bC9a6b057685743CF42da77C", value: 10000 },
+        { to: selectedWallet.address, value: 0 },
         { address: selectedWallet.address }
       );
       const result =
@@ -147,61 +77,14 @@ const WalletActions = () => {
     }
   };
 
-  const handleSignTransactionSolana = async () => {
-    if (!isSolanaWallet || !selectedWallet) {
-      showErrorToast("Please select a Solana wallet");
-      return;
-    }
-
-    const wallet = walletsSolana.find(
-      (v) => v.address === selectedWallet.address
-    );
-
-    if (!wallet) {
-      showErrorToast("Could not find the selected Solana wallet");
-      return;
-    }
-
-    try {
-      const client = createSolanaRpc("https://api.devnet.solana.com");
-      const { value: blockhash } = await client.getLatestBlockhash().send();
-
-      const solTransferInstruction = getTransferSolInstruction({
-        amount: 1000000,
-        destination: address("Enter_Destination_Address_Here"),
-        source: createNoopSigner(address(selectedWallet.address)),
-      });
-
-      const transaction = pipe(
-        createTransactionMessage({ version: 0 }),
-        (tx) =>
-          setTransactionMessageFeePayer(address(selectedWallet.address), tx),
-        (tx) => appendTransactionMessageInstruction(solTransferInstruction, tx),
-        (tx) => setTransactionMessageLifetimeUsingBlockhash(blockhash, tx),
-        (tx) => compileTransaction(tx),
-        (tx) => getBase64EncodedWireTransaction(tx)
-      );
-
-      const signedTransaction = await signTransactionSolana({
-        transaction: Buffer.from(transaction, "base64"),
-        wallet,
-      });
-      console.log(signedTransaction);
-      showSuccessToast("Solana Transaction signed successfully");
-    } catch (error) {
-      console.log(error);
-      showErrorToast("Failed to sign Solana transaction");
-    }
-  };
-
   const handleSendTransactionEvm = async () => {
-    if (!isEvmWallet || !selectedWallet) {
-      showErrorToast("Please select an Ethereum wallet");
+    if (!selectedWallet) {
+      showErrorToast("Please select a Payy wallet");
       return;
     }
     try {
       const transaction = await sendTransactionEvm(
-        { to: "0xE3070d3e4309afA3bC9a6b057685743CF42da77C", value: 10000 },
+        { to: selectedWallet.address, value: 0 },
         { address: selectedWallet.address }
       );
       const result =
@@ -215,63 +98,15 @@ const WalletActions = () => {
     }
   };
 
-  const handleSendTransactionSolana = async () => {
-    if (!isSolanaWallet || !selectedWallet) {
-      showErrorToast("Please select a Solana wallet");
-      return;
-    }
-
-    const wallet = walletsSolana.find(
-      (v) => v.address === selectedWallet.address
-    );
-
-    if (!wallet) {
-      showErrorToast("Could not find the selected Solana wallet");
-      return;
-    }
-
-    try {
-      const client = createSolanaRpc("https://api.devnet.solana.com");
-      const { value: blockhash } = await client.getLatestBlockhash().send();
-
-      const solTransferInstruction = getTransferSolInstruction({
-        amount: 1000000,
-        destination: address(selectedWallet.address),
-        source: createNoopSigner(address(selectedWallet.address)),
-      });
-
-      const transaction = pipe(
-        createTransactionMessage({ version: 0 }),
-        (tx) =>
-          setTransactionMessageFeePayer(address(selectedWallet.address), tx),
-        (tx) => appendTransactionMessageInstruction(solTransferInstruction, tx),
-        (tx) => setTransactionMessageLifetimeUsingBlockhash(blockhash, tx),
-        (tx) => compileTransaction(tx),
-        (tx) => getBase64EncodedWireTransaction(tx)
-      );
-
-      const receipt = await sendTransactionSolana({
-        transaction: Buffer.from(transaction, "base64"),
-        wallet,
-      });
-      console.log(receipt);
-
-      showSuccessToast("Solana Transaction sent successfully");
-    } catch (error) {
-      console.log(error);
-      showErrorToast("Failed to send Solana transaction");
-    }
-  };
-
   const handleSignTypedData = async () => {
-    if (!isEvmWallet || !selectedWallet) {
-      showErrorToast("Please select an Ethereum wallet");
+    if (!selectedWallet) {
+      showErrorToast("Please select a Payy wallet");
       return;
     }
     try {
       const typedData = {
         domain: {
-          name: "Example App",
+          name: "Moneyy Wallet",
           version: "1",
           chainId: 7298,
           verifyingContract: "0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC",
@@ -290,19 +125,19 @@ const WalletActions = () => {
         primaryType: "Mail",
         message: {
           from: {
-            name: "Cow",
-            wallet: "0xCD2a3d9F938E13CD947Ec05AbC7FE734Df8DD826",
+            name: "Moneyy Wallet",
+            wallet: selectedWallet.address,
           },
           to: {
-            name: "Bob",
-            wallet: "0xbBbBBBBbbBBBbbbBbbBbbbbBBbBbbbbBbBbbBBbB",
+            name: "Moneyy Wallet",
+            wallet: selectedWallet.address,
           },
-          contents: "Hello, Bob!",
+          contents: "Hello from Payy!",
         },
       };
 
       const { signature } = await signTypedData(typedData, {
-        address: selectedWallet?.address,
+        address: selectedWallet.address,
       });
       showSuccessToast(`Payy typed data signed: ${signature.slice(0, 10)}...`);
     } catch (error) {
@@ -312,12 +147,11 @@ const WalletActions = () => {
   };
 
   const handleSignRawHash = async () => {
-    if (!isEvmWallet || !selectedWallet) {
-      showErrorToast("Please select an Ethereum wallet");
+    if (!selectedWallet) {
+      showErrorToast("Please select a Payy wallet");
       return;
     }
     try {
-      // Find an embedded wallet that supports getProvider
       const embeddedWallet = walletsEvm.find(
         (wallet) =>
           wallet.walletClientType === "privy" &&
@@ -331,7 +165,6 @@ const WalletActions = () => {
         return;
       }
 
-      // Type assertion for embedded wallet provider access
       const provider = await (embeddedWallet as any).getProvider();
       const rawHash =
         "0x6503b027a625549f7be691646404f275f149d17a119a6804b855bac3030037aa";
@@ -341,10 +174,10 @@ const WalletActions = () => {
         params: [rawHash],
       });
 
-      showSuccessToast(`Raw Hash signed: ${signature.slice(0, 10)}...`);
+      showSuccessToast(`Payy raw hash signed: ${signature.slice(0, 10)}...`);
     } catch (error) {
       console.log(error);
-      showErrorToast("Failed to sign raw hash");
+      showErrorToast("Failed to sign Payy raw hash");
     }
   };
 
@@ -352,42 +185,27 @@ const WalletActions = () => {
     {
       name: "Sign message (Payy)",
       function: handleSignMessageEvm,
-      disabled: !isEvmWallet,
-    },
-    {
-      name: "Sign message (Solana)",
-      function: handleSignMessageSolana,
-      disabled: !isSolanaWallet,
+      disabled: !selectedWallet,
     },
     {
       name: "Sign typed data (Payy)",
       function: handleSignTypedData,
-      disabled: !isEvmWallet,
+      disabled: !selectedWallet,
     },
     {
       name: "Sign raw hash (Payy)",
       function: handleSignRawHash,
-      disabled: !isEvmWallet,
+      disabled: !selectedWallet,
     },
     {
       name: "Sign transaction (Payy)",
       function: handleSignTransactionEvm,
-      disabled: !isEvmWallet,
-    },
-    {
-      name: "Sign transaction (Solana)",
-      function: handleSignTransactionSolana,
-      disabled: !isSolanaWallet,
+      disabled: !selectedWallet,
     },
     {
       name: "Send transaction (Payy)",
       function: handleSendTransactionEvm,
-      disabled: !isEvmWallet,
-    },
-    {
-      name: "Send transaction (Solana)",
-      function: handleSendTransactionSolana,
-      disabled: !isSolanaWallet,
+      disabled: !selectedWallet,
     },
   ];
 
@@ -395,7 +213,7 @@ const WalletActions = () => {
     <Section
       name="Wallet actions"
       description={
-        "Sign messages, typed data, raw hashes, and transactions on Payy, plus Solana actions for Solana wallets. This integration is locked to Payy for EVM wallets."
+        "Sign messages, typed data, raw hashes, and transactions on Payy. This integration is locked to Payy only."
       }
       filepath="src/components/sections/wallet-actions"
       actions={availableActions}
@@ -426,8 +244,7 @@ const WalletActions = () => {
                 <option value="">Select a wallet</option>
                 {allWallets.map((wallet) => (
                   <option key={wallet.address} value={wallet.address}>
-                    {wallet.address} [
-                    {wallet.type === "ethereum" ? "ethereum" : "solana"}]
+                    {wallet.address} [payy]
                   </option>
                 ))}
               </>

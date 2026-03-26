@@ -52,13 +52,13 @@ function App() {
           />
           <div className="z-10 flex flex-col items-center justify-center w-full h-full">
             <div className="flex h-10 items-center justify-center rounded-[20px] border border-white px-6 text-lg text-white font-abc-favorit">
-              React Demo
+              Moneyy Wallet
             </div>
             <div className="text-center mt-4 text-white text-7xl font-medium font-abc-favorit leading-[81.60px]">
-              Starter repo
+              Payy wallet demo
             </div>
             <div className="text-center text-white text-xl font-normal leading-loose mt-8">
-              Get started developing with Privy using our React starter repo
+              Sign in and create a Payy wallet with Privy
             </div>
             <button
               className="bg-white text-brand-off-black mt-15 w-full max-w-md rounded-full px-4 py-2 hover:bg-gray-100 lg:px-8 lg:py-4 lg:text-xl"

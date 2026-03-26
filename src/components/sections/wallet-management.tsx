@@ -4,31 +4,23 @@ import {
   usePrivy,
   useWallets,
 } from "@privy-io/react-auth";
-import {
-  useImportWallet as useImportWalletSolana,
-  useExportWallet as useExportWalletSolana,
-  useWallets as useWalletsSolana,
-} from "@privy-io/react-auth/solana";
 import Section from "../reusables/section";
 import { showSuccessToast, showErrorToast } from "../ui/custom-toast";
 
 type WalletInfo = {
   address: string;
-  type: "ethereum" | "solana";
+  type: "ethereum";
   name: string;
   isPrivy?: boolean;
 };
 
 const WalletManagement = () => {
   const { wallets: walletsEvm } = useWallets();
-  const { wallets: walletsSolana } = useWalletsSolana();
   const { exportWallet: exportWalletEvm } = usePrivy();
   const { importWallet: importWalletEvm } = useImportWalletEvm();
-  const { exportWallet: exportWalletSolana } = useExportWalletSolana();
-  const { importWallet: importWalletSolana } = useImportWalletSolana();
 
   const allWallets = useMemo((): WalletInfo[] => {
-    const evmWallets: WalletInfo[] = walletsEvm
+    return walletsEvm
       .filter((wallet) => wallet.walletClientType === "privy")
       .map((wallet) => ({
         address: wallet.address,
@@ -36,16 +28,7 @@ const WalletManagement = () => {
         name: wallet.address,
         isPrivy: wallet.walletClientType === "privy",
       }));
-
-    const solanaWallets: WalletInfo[] = walletsSolana.map((wallet) => ({
-      address: wallet.address,
-      type: "solana" as const,
-      name: wallet.address,
-      isPrivy: wallet.standardWallet.name === "privy",
-    }));
-
-    return [...evmWallets, ...solanaWallets];
-  }, [walletsEvm, walletsSolana]);
+  }, [walletsEvm]);
 
   const [selectedWallet, setSelectedWallet] = useState<WalletInfo | null>(null);
   const [privateKey, setPrivateKey] = useState<string>("");
@@ -68,13 +51,8 @@ const WalletManagement = () => {
     }
 
     try {
-      if (selectedWallet.type === "ethereum") {
-        await exportWalletEvm({ address: selectedWallet.address });
-        showSuccessToast("Ethereum wallet exported");
-      } else {
-        await exportWalletSolana({ address: selectedWallet.address });
-        showSuccessToast("Solana wallet exported");
-      }
+      await exportWalletEvm({ address: selectedWallet.address });
+      showSuccessToast("Payy wallet exported");
     } catch (error) {
       const message = error?.toString?.() ?? "Failed to export wallet";
       showErrorToast(message);
@@ -88,25 +66,10 @@ const WalletManagement = () => {
     }
     try {
       await importWalletEvm({ privateKey });
-      showSuccessToast("Ethereum wallet imported successfully");
+      showSuccessToast("Payy wallet imported successfully");
       setPrivateKey("");
     } catch (error) {
-      const message = error?.toString?.() ?? "Failed to import Ethereum wallet";
-      showErrorToast(message);
-    }
-  };
-
-  const handleImportSolana = async () => {
-    if (!privateKey) {
-      showErrorToast("Please enter a private key");
-      return;
-    }
-    try {
-      await importWalletSolana({ privateKey });
-      showSuccessToast("Solana wallet imported successfully");
-      setPrivateKey("");
-    } catch (error) {
-      const message = error?.toString?.() ?? "Failed to import Solana wallet";
+      const message = error?.toString?.() ?? "Failed to import Payy wallet";
       showErrorToast(message);
     }
   };
@@ -120,13 +83,8 @@ const WalletManagement = () => {
       disabled: !selectedWallet || !selectedWallet.isPrivy,
     },
     {
-      name: "Import wallet (EVM)",
+      name: "Import wallet (Payy)",
       function: handleImportEthereum,
-      disabled: isPrivateKeyEmpty,
-    },
-    {
-      name: "Import wallet (Solana)",
-      function: handleImportSolana,
       disabled: isPrivateKeyEmpty,
     },
   ];
@@ -135,7 +93,7 @@ const WalletManagement = () => {
     <Section
       name="Wallet management"
       description={
-        "Export your embedded wallet or import an external private key for both Ethereum and Solana networks."
+        "Export your embedded Payy wallet or import an external private key for the Payy network."
       }
       filepath="src/components/sections/wallet-management"
       actions={availableActions}
@@ -166,8 +124,7 @@ const WalletManagement = () => {
                 <option value="">Select a wallet</option>
                 {allWallets.map((wallet) => (
                   <option key={wallet.address} value={wallet.address}>
-                    {wallet.address} [
-                    {wallet.type === "ethereum" ? "ethereum" : "solana"}]
+                    {wallet.address} [payy]
                   </option>
                 ))}
               </>
@@ -193,12 +150,12 @@ const WalletManagement = () => {
 
       <div className="mt-4">
         <label className="block text-sm font-medium mb-2">
-          Private key for wallet import (hex for EVM, base58 for Solana)
+          Private key for Payy wallet import
         </label>
         <input
           value={privateKey}
           onChange={(e) => setPrivateKey(e.target.value)}
-          placeholder="Enter private key to import wallet: 0x... (EVM) or base58... (Solana)"
+          placeholder="Enter private key to import wallet: 0x..."
           className="w-full px-3 py-2 border border-[#E2E3F0] rounded-md bg-white text-black focus:outline-none focus:ring-1 focus:ring-black"
         />
       </div>

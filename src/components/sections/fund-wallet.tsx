@@ -3,40 +3,26 @@ import {
   useFundWallet as useFundWalletEvm,
   useWallets as useWalletsEvm,
 } from "@privy-io/react-auth";
-import { useWallets as useWalletsSolana } from "@privy-io/react-auth/solana";
 import Section from "../reusables/section";
-
-import { useFundWallet as useFundWalletSolana } from "@privy-io/react-auth/solana";
-import type { Hex } from "viem";
 import { showErrorToast } from "../ui/custom-toast";
 
 type WalletInfo = {
   address: string;
-  type: "ethereum" | "solana";
+  type: "ethereum";
   name: string;
 };
 
 const FundWallet = () => {
   const { wallets: walletsEvm } = useWalletsEvm();
-  const { wallets: walletsSolana } = useWalletsSolana();
   const { fundWallet: fundWalletEvm } = useFundWalletEvm();
-  const { fundWallet: fundWalletSolana } = useFundWalletSolana();
 
   const allWallets = useMemo((): WalletInfo[] => {
-    const evmWallets: WalletInfo[] = walletsEvm.map((wallet) => ({
+    return walletsEvm.map((wallet) => ({
       address: wallet.address,
       type: "ethereum" as const,
       name: wallet.address,
     }));
-
-    const solanaWallets: WalletInfo[] = walletsSolana.map((wallet) => ({
-      address: wallet.address,
-      type: "solana" as const,
-      name: wallet.address,
-    }));
-
-    return [...evmWallets, ...solanaWallets];
-  }, [walletsEvm, walletsSolana]);
+  }, [walletsEvm]);
 
   const [selectedWallet, setSelectedWallet] = useState<WalletInfo | null>(null);
 
@@ -46,18 +32,9 @@ const FundWallet = () => {
     }
   }, [allWallets, selectedWallet]);
 
-  const isEvmWallet = selectedWallet?.type === "ethereum";
-  const isSolanaWallet = selectedWallet?.type === "solana";
-  const fundWalletEvmHandler = (
-    asset?:
-      | {
-          erc20: Hex;
-        }
-      | "USDC"
-      | "native-currency"
-  ) => {
-    if (!isEvmWallet || !selectedWallet) {
-      showErrorToast("Please select an Ethereum wallet");
+  const fundWalletEvmHandler = () => {
+    if (!selectedWallet) {
+      showErrorToast("Please select a Payy wallet");
       return;
     }
     try {
@@ -65,25 +42,7 @@ const FundWallet = () => {
         address: selectedWallet.address,
         options: {
           amount: "1",
-          ...(asset && { asset }),
-        },
-      });
-    } catch (error) {
-      console.log(error);
-      showErrorToast("Failed to fund wallet. Please try again.");
-    }
-  };
-  const fundWalletSolanaHandler = (asset?: "USDC" | "native-currency") => {
-    if (!isSolanaWallet || !selectedWallet) {
-      showErrorToast("Please select a Solana wallet");
-      return;
-    }
-    try {
-      fundWalletSolana({
-        address: selectedWallet.address,
-        options: {
-          amount: "1",
-          ...(asset && { asset }),
+          asset: "native-currency",
         },
       });
     } catch (error) {
@@ -96,26 +55,15 @@ const FundWallet = () => {
     {
       name: "Fund PUSD (Payy)",
       function: fundWalletEvmHandler,
-      disabled: !isEvmWallet,
-    },
-    {
-      name: "Fund SOL",
-      function: fundWalletSolanaHandler,
-      disabled: !isSolanaWallet,
-    },
-    {
-      name: "Fund USDC (Solana)",
-      function: () => {
-        fundWalletSolanaHandler("USDC");
-      },
-      disabled: !isSolanaWallet,
+      disabled: !selectedWallet,
     },
   ];
+
   return (
     <Section
       name="Fund wallet"
       description={
-        "Fund a wallet using Payy for EVM and Solana for Solana wallets. This integration is configured so Payy is the only available EVM network."
+        "Fund a Payy wallet using Privy's funding flow. This integration is configured so Payy is the only available EVM network."
       }
       filepath="src/components/sections/fund-wallet"
       actions={availableActions}
@@ -146,8 +94,7 @@ const FundWallet = () => {
                 <option value="">Select a wallet</option>
                 {allWallets.map((wallet) => (
                   <option key={wallet.address} value={wallet.address}>
-                    {wallet.address} [
-                    {wallet.type === "ethereum" ? "ethereum" : "solana"}]
+                    {wallet.address} [payy]
                   </option>
                 ))}
               </>
