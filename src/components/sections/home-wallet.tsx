@@ -124,13 +124,13 @@ const HomeWallet = () => {
             wallet.walletClientType === "privy_v2"
         );
 
-      if (!embeddedWallet || !("getProvider" in embeddedWallet)) {
+      if (!embeddedWallet || !("getEthereumProvider" in embeddedWallet)) {
         throw new Error(
           `No embedded Payy wallet provider available (wallet type: ${String(primaryWallet.walletClientType)})`
         );
       }
 
-      const provider = await (embeddedWallet as any).getProvider();
+      const provider = await (embeddedWallet as any).getEthereumProvider();
       const value = parseUnits(sendAmount, PUSD_DECIMALS);
 
       const txHash = await provider.request({
