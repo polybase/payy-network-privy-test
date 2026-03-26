@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSendTransaction, useWallets } from "@privy-io/react-auth";
 import { formatUnits, isAddress, parseUnits } from "viem";
 import { showErrorToast, showSuccessToast } from "../ui/custom-toast";
@@ -19,44 +19,45 @@ const HomeWallet = () => {
     return wallets[0];
   }, [wallets]);
 
-  useEffect(() => {
-    const fetchBalance = async () => {
-      if (!primaryWallet?.address) {
-        setBalance(null);
-        return;
+  const fetchBalance = useCallback(async () => {
+    if (!primaryWallet?.address) {
+      setBalance(null);
+      return;
+    }
+
+    try {
+      setIsLoadingBalance(true);
+      const response = await fetch(PAYY_RPC_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          jsonrpc: "2.0",
+          id: 1,
+          method: "eth_getBalance",
+          params: [primaryWallet.address, "latest"],
+        }),
+      });
+
+      const data = await response.json();
+      if (data.error) {
+        throw new Error(data.error.message || "Failed to fetch balance");
       }
 
-      try {
-        setIsLoadingBalance(true);
-        const response = await fetch(PAYY_RPC_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            jsonrpc: "2.0",
-            id: 1,
-            method: "eth_getBalance",
-            params: [primaryWallet.address, "latest"],
-          }),
-        });
-
-        const data = await response.json();
-        if (data.error) {
-          throw new Error(data.error.message || "Failed to fetch balance");
-        }
-
-        setBalance(BigInt(data.result));
-      } catch (error) {
-        console.log(error);
-        setBalance(null);
-      } finally {
-        setIsLoadingBalance(false);
-      }
-    };
-
-    fetchBalance();
+      setBalance(BigInt(data.result));
+    } catch (error) {
+      console.log(error);
+      setBalance(null);
+      showErrorToast("Failed to load Payy balance from RPC");
+    } finally {
+      setIsLoadingBalance(false);
+    }
   }, [primaryWallet?.address]);
+
+  useEffect(() => {
+    fetchBalance();
+  }, [fetchBalance]);
 
   const balanceText = useMemo(() => {
     if (isLoadingBalance) {
@@ -119,23 +120,7 @@ const HomeWallet = () => {
       const tx = typeof result === "string" ? result : JSON.stringify(result);
       showSuccessToast(`PUSD sent: ${tx.slice(0, 20)}...`);
       setSendTo("");
-
-      const refreshed = await fetch(PAYY_RPC_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          jsonrpc: "2.0",
-          id: 1,
-          method: "eth_getBalance",
-          params: [primaryWallet.address, "latest"],
-        }),
-      });
-      const refreshedData = await refreshed.json();
-      if (refreshedData?.result) {
-        setBalance(BigInt(refreshedData.result));
-      }
+      await fetchBalance();
     } catch (error) {
       console.log(error);
       showErrorToast("Failed to send PUSD");
@@ -151,14 +136,17 @@ const HomeWallet = () => {
           <div className="text-sm text-[#6B7280]">PUSD balance</div>
           <button
             className="button"
-            onClick={() => window.location.reload()}
-            disabled={!primaryWallet}
+            onClick={fetchBalance}
+            disabled={!primaryWallet || isLoadingBalance}
           >
-            Refresh
+            {isLoadingBalance ? "Refreshing..." : "Refresh"}
           </button>
         </div>
         <div className="text-4xl font-semibold tracking-tight text-[#040217]">
           {balanceText} {isLoadingBalance ? "" : "PUSD"}
+        </div>
+        <div className="text-xs text-[#6B7280] mt-3 break-all">
+          Active wallet: {primaryWallet?.address || "No Payy wallet available"}
         </div>
 
         <div className="mt-6 grid gap-4">
