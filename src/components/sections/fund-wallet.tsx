@@ -94,15 +94,8 @@ const FundWallet = () => {
 
   const availableActions = [
     {
-      name: "Fund ETH",
+      name: "Fund PUSD (Payy)",
       function: fundWalletEvmHandler,
-      disabled: !isEvmWallet,
-    },
-    {
-      name: "Fund USDC (EVM)",
-      function: () => {
-        fundWalletEvmHandler("USDC");
-      },
       disabled: !isEvmWallet,
     },
     {
@@ -122,7 +115,7 @@ const FundWallet = () => {
     <Section
       name="Fund wallet"
       description={
-        "Fund wallet using a card, exchange, or external wallet. Privy has bridging integration out of the box powered by Relay reservoir."
+        "Fund a wallet using Payy for EVM and Solana for Solana wallets. This integration is configured so Payy is the only available EVM network."
       }
       filepath="src/components/sections/fund-wallet"
       actions={availableActions}

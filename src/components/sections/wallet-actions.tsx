@@ -85,10 +85,10 @@ const WalletActions = () => {
         { message },
         { address: selectedWallet.address }
       );
-      showSuccessToast(`EVM Message signed: ${signature.slice(0, 10)}...`);
+      showSuccessToast(`Payy message signed: ${signature.slice(0, 10)}...`);
     } catch (error) {
       console.log(error);
-      showErrorToast("Failed to sign EVM message");
+      showErrorToast("Failed to sign Payy message");
     }
   };
 
@@ -140,10 +140,10 @@ const WalletActions = () => {
         typeof transaction === "string"
           ? transaction
           : JSON.stringify(transaction);
-      showSuccessToast(`EVM Transaction signed: ${result.slice(0, 20)}...`);
+      showSuccessToast(`Payy transaction signed: ${result.slice(0, 20)}...`);
     } catch (error) {
       console.log(error);
-      showErrorToast("Failed to sign EVM transaction");
+      showErrorToast("Failed to sign Payy transaction");
     }
   };
 
@@ -208,10 +208,10 @@ const WalletActions = () => {
         typeof transaction === "string"
           ? transaction
           : JSON.stringify(transaction);
-      showSuccessToast(`EVM Transaction sent: ${result.slice(0, 20)}...`);
+      showSuccessToast(`Payy transaction sent: ${result.slice(0, 20)}...`);
     } catch (error) {
       console.log(error);
-      showErrorToast("Failed to send EVM transaction");
+      showErrorToast("Failed to send Payy transaction");
     }
   };
 
@@ -273,7 +273,7 @@ const WalletActions = () => {
         domain: {
           name: "Example App",
           version: "1",
-          chainId: 1,
+          chainId: 7298,
           verifyingContract: "0xCcCCccccCCCCcCCCCCCcCcCccCcCCCcCcccccccC",
         },
         types: {
@@ -304,10 +304,10 @@ const WalletActions = () => {
       const { signature } = await signTypedData(typedData, {
         address: selectedWallet?.address,
       });
-      showSuccessToast(`Typed Data signed: ${signature.slice(0, 10)}...`);
+      showSuccessToast(`Payy typed data signed: ${signature.slice(0, 10)}...`);
     } catch (error) {
       console.log(error);
-      showErrorToast("Failed to sign typed data");
+      showErrorToast("Failed to sign Payy typed data");
     }
   };
 
@@ -326,7 +326,7 @@ const WalletActions = () => {
 
       if (!embeddedWallet) {
         showErrorToast(
-          "Selected wallet must be an embedded Privy wallet for raw hash signing"
+          "Selected wallet must be an embedded Privy Payy wallet for raw hash signing"
         );
         return;
       }
@@ -350,7 +350,7 @@ const WalletActions = () => {
 
   const availableActions = [
     {
-      name: "Sign message (EVM)",
+      name: "Sign message (Payy)",
       function: handleSignMessageEvm,
       disabled: !isEvmWallet,
     },
@@ -360,17 +360,17 @@ const WalletActions = () => {
       disabled: !isSolanaWallet,
     },
     {
-      name: "Sign typed data (EVM)",
+      name: "Sign typed data (Payy)",
       function: handleSignTypedData,
       disabled: !isEvmWallet,
     },
     {
-      name: "Sign raw hash (EVM)",
+      name: "Sign raw hash (Payy)",
       function: handleSignRawHash,
       disabled: !isEvmWallet,
     },
     {
-      name: "Sign transaction (EVM)",
+      name: "Sign transaction (Payy)",
       function: handleSignTransactionEvm,
       disabled: !isEvmWallet,
     },
@@ -380,7 +380,7 @@ const WalletActions = () => {
       disabled: !isSolanaWallet,
     },
     {
-      name: "Send transaction (EVM)",
+      name: "Send transaction (Payy)",
       function: handleSendTransactionEvm,
       disabled: !isEvmWallet,
     },
@@ -395,7 +395,7 @@ const WalletActions = () => {
     <Section
       name="Wallet actions"
       description={
-        "Sign messages, typed data, raw hashes, and transactions, send transactions for both EVM and Solana wallets. Seamless experience with Privy embedded wallets."
+        "Sign messages, typed data, raw hashes, and transactions on Payy, plus Solana actions for Solana wallets. This integration is locked to Payy for EVM wallets."
       }
       filepath="src/components/sections/wallet-actions"
       actions={availableActions}
