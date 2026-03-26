@@ -160,7 +160,7 @@ const WalletActions = () => {
 
       if (!embeddedWallet) {
         showErrorToast(
-          "Selected wallet must be an embedded Privy Payy wallet for raw hash signing"
+          "Selected wallet must be an embedded Moneyy wallet for raw hash signing"
         );
         return;
       }

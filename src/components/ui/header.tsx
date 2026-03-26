@@ -1,14 +1,15 @@
 import { ArrowRightIcon, ArrowUpRightIcon } from "@heroicons/react/16/solid";
-import { PrivyLogo } from "./privy-logo";
 
 export function Header() {
   return (
     <header className="h-[60px] flex flex-row justify-between items-center px-6 border-b bg-white border-[#E2E3F0]">
-      <div className="flex flex-row items-center gap-2 h-[26px]">
-        <PrivyLogo className="w-[103.48px] h-[23.24px]" />
+      <div className="flex flex-row items-center gap-3 h-[26px]">
+        <div className="text-[22px] font-semibold tracking-tight text-[#010110]">
+          Moneyy Wallet
+        </div>
 
         <div className="text-medium flex h-[22px] items-center justify-center rounded-[11px] border border-primary px-[0.375rem] text-[0.75rem] text-primary">
-          Moneyy Wallet
+          Payy Testnet
         </div>
       </div>
 
@@ -29,7 +30,7 @@ export function Header() {
             target="_blank"
             rel="noreferrer"
           >
-            <span> Privy dashboard</span>
+            <span> Auth dashboard</span>
             <ArrowRightIcon className="h-4 w-4" strokeWidth={2} />
           </a>
         </button>

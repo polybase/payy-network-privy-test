@@ -46,7 +46,7 @@ const WalletManagement = () => {
     }
 
     if (!selectedWallet.isPrivy) {
-      showErrorToast("Only Privy wallets can be exported");
+      showErrorToast("Only embedded Moneyy wallets can be exported");
       return;
     }
 

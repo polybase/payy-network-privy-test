@@ -58,7 +58,7 @@ function App() {
               Payy wallet demo
             </div>
             <div className="text-center text-white text-xl font-normal leading-loose mt-8">
-              Sign in and create a Payy wallet with Privy
+              Sign in and create a Payy wallet
             </div>
             <button
               className="bg-white text-brand-off-black mt-15 w-full max-w-md rounded-full px-4 py-2 hover:bg-gray-100 lg:px-8 lg:py-4 lg:text-xl"

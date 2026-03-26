@@ -63,7 +63,7 @@ const FundWallet = () => {
     <Section
       name="Fund wallet"
       description={
-        "Fund a Payy wallet using Privy's funding flow. This integration is configured so Payy is the only available EVM network."
+        "Fund a Payy wallet. This app is locked to Payy as its only network."
       }
       filepath="src/components/sections/fund-wallet"
       actions={availableActions}
