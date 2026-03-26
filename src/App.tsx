@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { usePrivy } from "@privy-io/react-auth";
 import { ToastContainer } from "react-toastify";
 
@@ -13,9 +14,14 @@ import WalletActions from "./components/sections/wallet-actions";
 import Signers from "./components/sections/signers";
 import WalletManagement from "./components/sections/wallet-management";
 import MFA from "./components/sections/mfa";
+import HomeWallet from "./components/sections/home-wallet";
+
+type Tab = "home" | "config";
 
 function App() {
   const { ready, authenticated, logout, login } = usePrivy();
+  const [activeTab, setActiveTab] = useState<Tab>("home");
+
   if (!ready) {
     return <FullScreenLoader />;
   }
@@ -26,20 +32,41 @@ function App() {
       {authenticated ? (
         <section className="w-full flex flex-col md:flex-row md:h-[calc(100vh-60px)]">
           <div className="flex-grow overflow-y-auto h-full p-4 pl-8">
-            <button className="button" onClick={logout}>
-              <ArrowLeftIcon className="h-4 w-4" strokeWidth={2} /> Logout
-            </button>
+            <div className="flex items-center justify-between gap-4 mt-2 mb-6">
+              <div className="flex flex-wrap gap-2">
+                <button
+                  className={activeTab === "home" ? "button-primary" : "button"}
+                  onClick={() => setActiveTab("home")}
+                >
+                  Home
+                </button>
+                <button
+                  className={activeTab === "config" ? "button-primary" : "button"}
+                  onClick={() => setActiveTab("config")}
+                >
+                  Config
+                </button>
+              </div>
 
-            <div>
-              <CreateAWallet />
-              <FundWallet />
-              <LinkAccounts />
-              <UnlinkAccounts />
-              <WalletActions />
-              <Signers />
-              <WalletManagement />
-              <MFA />
+              <button className="button" onClick={logout}>
+                <ArrowLeftIcon className="h-4 w-4" strokeWidth={2} /> Logout
+              </button>
             </div>
+
+            {activeTab === "home" ? (
+              <HomeWallet />
+            ) : (
+              <div>
+                <CreateAWallet />
+                <FundWallet />
+                <LinkAccounts />
+                <UnlinkAccounts />
+                <WalletActions />
+                <Signers />
+                <WalletManagement />
+                <MFA />
+              </div>
+            )}
           </div>
           <UserObject />
         </section>
