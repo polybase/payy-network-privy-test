@@ -1,9 +1,33 @@
 import React, { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { defineChain } from "viem";
 import "./index.css";
 import App from "./App.tsx";
 
 import { PrivyProvider } from "@privy-io/react-auth";
+
+const payyTestnet = defineChain({
+  id: 7298,
+  name: "Payy Network Testnet",
+  network: "payy-testnet",
+  nativeCurrency: {
+    decimals: 18,
+    name: "Payy USD",
+    symbol: "PUSD",
+  },
+  rpcUrls: {
+    default: {
+      http: ["https://rpc.testnet.payy.network"],
+    },
+  },
+  blockExplorers: {
+    default: {
+      name: "Payy Blockscout",
+      url: "https://blockscout.testnet.payy.network",
+    },
+  },
+  testnet: true,
+});
 
 type ErrorBoundaryProps = {
   children: React.ReactNode;
@@ -44,7 +68,11 @@ class ErrorBoundary extends React.Component<
               borderRadius: 8,
             }}
           >
-            {String(this.state.error?.stack || this.state.error?.message || this.state.error)}
+            {String(
+              this.state.error?.stack ||
+                this.state.error?.message ||
+                this.state.error
+            )}
           </pre>
         </div>
       );
@@ -57,7 +85,13 @@ class ErrorBoundary extends React.Component<
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ErrorBoundary>
-      <PrivyProvider appId={import.meta.env.VITE_PRIVY_APP_ID!}>
+      <PrivyProvider
+        appId={import.meta.env.VITE_PRIVY_APP_ID!}
+        config={{
+          defaultChain: payyTestnet,
+          supportedChains: [payyTestnet],
+        }}
+      >
         <App />
       </PrivyProvider>
     </ErrorBoundary>
