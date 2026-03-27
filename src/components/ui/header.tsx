@@ -2,9 +2,9 @@ import { ArrowRightIcon, ArrowUpRightIcon } from "@heroicons/react/16/solid";
 
 export function Header() {
   return (
-    <header className="h-[60px] flex flex-row justify-between items-center px-6 border-b bg-white border-[#E2E3F0]">
+    <header className="h-[60px] flex flex-row justify-between items-center px-6 border-b border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)]">
       <div className="flex flex-row items-center gap-3 h-[26px]">
-        <div className="text-[22px] font-semibold tracking-tight text-[#010110]">
+        <div className="text-[22px] font-semibold tracking-tight text-[var(--foreground)]">
           Moneyy Wallet
         </div>
 
@@ -21,6 +21,15 @@ export function Header() {
           rel="noreferrer"
         >
           Payy Docs <ArrowUpRightIcon className="h-4 w-4" strokeWidth={2} />
+        </a>
+
+        <a
+          className="text-primary flex flex-row items-center gap-1 cursor-pointer"
+          href="https://blockscout.testnet.payy.network/"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Block Explorer <ArrowUpRightIcon className="h-4 w-4" strokeWidth={2} />
         </a>
 
         <button className="button-primary rounded-full hidden md:block">

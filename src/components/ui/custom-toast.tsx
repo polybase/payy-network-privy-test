@@ -26,13 +26,13 @@ export const CustomToast: React.FC<CustomToastProps> = ({
     "min-h-[55px]",
     "rounded-lg",
     "border",
-    isError ? "bg-[#FEE2E2] border-[#F69393]" : "bg-[#DCFCE7] border-[#87D7B7]",
+    isError ? "bg-[#2a1114] border-[#7f1d1d]" : "bg-[#151d08] border-[#7c8f1c]",
   ].join(" ");
 
   const textClasses = [
     "text-sm",
     isError ? "font-medium leading-[22px]" : "font-normal leading-5",
-    "text-[#040217]",
+    "text-[var(--foreground)]",
     "flex-1",
     "break-words",
     "max-w-[420px]",
@@ -72,7 +72,7 @@ export const CustomToast: React.FC<CustomToastProps> = ({
           <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
             <path
               d="M16.6666 5L7.49996 14.1667L3.33329 10"
-              stroke="#16A34A"
+              stroke="#e0ff32"
               strokeWidth="1.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -89,7 +89,7 @@ export const CustomToast: React.FC<CustomToastProps> = ({
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
           <path
             d="M12 4L4 12M4 4L12 12"
-            stroke="#110F2A"
+            stroke="#f5f7fa"
             strokeWidth="1.33"
             strokeLinecap="round"
             strokeLinejoin="round"

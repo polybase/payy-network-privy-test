@@ -27,7 +27,7 @@ function App() {
   }
 
   return (
-    <div className="bg-[#E0E7FF66] md:max-h-[100vh] md:overflow-hidden">
+    <div className="bg-transparent text-[var(--foreground)] md:max-h-[100vh] md:overflow-hidden">
       <Header />
       {authenticated ? (
         <section className="w-full flex flex-col md:flex-row md:h-[calc(100vh-60px)]">
@@ -78,17 +78,17 @@ function App() {
             className="absolute inset-0 w-full h-full object-cover z-0"
           />
           <div className="z-10 flex flex-col items-center justify-center w-full h-full">
-            <div className="flex h-10 items-center justify-center rounded-[20px] border border-white px-6 text-lg text-white font-abc-favorit">
+            <div className="flex h-10 items-center justify-center rounded-[20px] border border-[var(--accent)] bg-[rgba(224,255,50,0.08)] px-6 text-lg text-[var(--accent)] font-abc-favorit">
               Moneyy Wallet
             </div>
-            <div className="text-center mt-4 text-white text-7xl font-medium font-abc-favorit leading-[81.60px]">
+            <div className="text-center mt-4 text-[var(--foreground)] text-7xl font-medium font-abc-favorit leading-[81.60px]">
               Payy wallet demo
             </div>
-            <div className="text-center text-white text-xl font-normal leading-loose mt-8">
+            <div className="text-center text-[var(--muted)] text-xl font-normal leading-loose mt-8">
               Sign in and create a Payy wallet
             </div>
             <button
-              className="bg-white text-brand-off-black mt-15 w-full max-w-md rounded-full px-4 py-2 hover:bg-gray-100 lg:px-8 lg:py-4 lg:text-xl"
+              className="button-primary mt-15 w-full max-w-md rounded-full px-4 py-2 lg:px-8 lg:py-4 lg:text-xl"
               onClick={() => {
                 login();
                 setTimeout(() => {

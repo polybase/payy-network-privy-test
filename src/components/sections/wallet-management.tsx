@@ -115,7 +115,7 @@ const WalletManagement = () => {
               );
               setSelectedWallet(wallet || null);
             }}
-            className="w-full pl-3 pr-8 py-2 border border-[#E2E3F0] rounded-md bg-white text-black focus:outline-none focus:ring-1 focus:ring-black appearance-none"
+            className="w-full pl-3 pr-8 py-2 border border-[var(--border)] rounded-md bg-[var(--surface-elevated)] text-[var(--foreground)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)] appearance-none"
           >
             {allWallets.length === 0 ? (
               <option value="">No wallets available</option>
@@ -132,7 +132,7 @@ const WalletManagement = () => {
           </select>
           <div className="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
             <svg
-              className="w-4 h-4 text-gray-500"
+              className="w-4 h-4 text-[var(--muted)]"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -156,7 +156,7 @@ const WalletManagement = () => {
           value={privateKey}
           onChange={(e) => setPrivateKey(e.target.value)}
           placeholder="Enter private key to import wallet: 0x..."
-          className="w-full px-3 py-2 border border-[#E2E3F0] rounded-md bg-white text-black focus:outline-none focus:ring-1 focus:ring-black"
+          className="w-full px-3 py-2 border border-[var(--border)] rounded-md bg-[var(--surface-elevated)] text-[var(--foreground)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
         />
       </div>
     </Section>

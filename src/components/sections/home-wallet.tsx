@@ -199,9 +199,9 @@ const HomeWallet = () => {
 
   return (
     <div className="py-4 my-4">
-      <div className="rounded-2xl border border-[#E2E3F0] bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm shadow-black/20">
         <div className="flex items-center justify-between gap-4 mb-2">
-          <div className="text-sm text-[#6B7280]">PUSD balance</div>
+          <div className="text-sm text-[var(--muted)]">PUSD balance</div>
           <button
             className="button"
             onClick={fetchBalance}
@@ -210,10 +210,10 @@ const HomeWallet = () => {
             {isLoadingBalance ? "Refreshing..." : "Refresh"}
           </button>
         </div>
-        <div className="text-4xl font-semibold tracking-tight text-[#040217]">
+        <div className="text-4xl font-semibold tracking-tight text-[var(--foreground)]">
           {balanceText} {isLoadingBalance ? "" : "PUSD"}
         </div>
-        <div className="text-xs text-[#6B7280] mt-3 break-all">
+        <div className="text-xs text-[var(--muted)] mt-3 break-all">
           Active wallet: {primaryWallet?.address || "No Payy wallet available"}
         </div>
 
@@ -226,7 +226,7 @@ const HomeWallet = () => {
               value={sendTo}
               onChange={(e) => setSendTo(e.target.value)}
               placeholder="0x..."
-              className="w-full px-3 py-2 border border-[#E2E3F0] rounded-md bg-white text-black focus:outline-none focus:ring-1 focus:ring-black"
+              className="w-full px-3 py-2 border border-[var(--border)] rounded-md bg-[var(--surface-elevated)] text-[var(--foreground)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
             />
           </div>
 
@@ -239,7 +239,7 @@ const HomeWallet = () => {
               onChange={(e) => setSendAmount(e.target.value)}
               placeholder="1"
               inputMode="decimal"
-              className="w-full px-3 py-2 border border-[#E2E3F0] rounded-md bg-white text-black focus:outline-none focus:ring-1 focus:ring-black"
+              className="w-full px-3 py-2 border border-[var(--border)] rounded-md bg-[var(--surface-elevated)] text-[var(--foreground)] placeholder:text-[var(--muted)] focus:outline-none focus:ring-1 focus:ring-[var(--accent)]"
             />
           </div>
 
@@ -262,9 +262,9 @@ const HomeWallet = () => {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-[#E2E3F0] bg-white p-6 shadow-sm mt-4">
-        <div className="text-sm text-[#6B7280] mb-2">Receive PUSD</div>
-        <div className="text-sm break-all text-[#040217] mb-4">
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 shadow-sm shadow-black/20 mt-4">
+        <div className="text-sm text-[var(--muted)] mb-2">Receive PUSD</div>
+        <div className="text-sm break-all text-[var(--foreground)] mb-4">
           {primaryWallet?.address || "No Payy wallet available"}
         </div>
         <button

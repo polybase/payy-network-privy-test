@@ -1,7 +1,7 @@
 export function PrivyLogo(
   props: { useLightLogo?: boolean } & React.SVGProps<SVGSVGElement>
 ) {
-  const fill = props.useLightLogo ? "#ffffff" : "#010110";
+  const fill = props.useLightLogo ? "#f5f7fa" : "#e0ff32";
   return (
     <svg
       width="188"

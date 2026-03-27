@@ -1,7 +1,13 @@
 @import "tailwindcss";
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #090c12;
+  --foreground: #f5f7fa;
+  --surface: #11161f;
+  --surface-elevated: #171d28;
+  --border: #283041;
+  --muted: #9aa4b2;
+  --accent: #e0ff32;
+  --accent-foreground: #0a0d12;
   --font-inter: "Inter", system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", Roboto, sans-serif;
   --font-abc-favorit: "ABC Favorit", "Inter", system-ui, -apple-system,
@@ -9,7 +15,7 @@
 }
 
 body {
-  background: var(--background);
+  background: radial-gradient(circle at top, #111827 0%, var(--background) 45%);
   color: var(--foreground);
   font-family: var(--font-inter), Arial, Helvetica, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -25,54 +31,75 @@ body {
 
 @layer components {
   .button-primary {
-    @apply bg-[#5B4FFF] hover:bg-[#4A3EE6] focus:bg-[#4A3EE6] active:bg-[#3F35D9]
-           disabled:bg-gray-300 disabled:cursor-not-allowed
-           text-white font-medium
-           px-4 py-2 rounded-md
-           border border-transparent
-           transition-colors duration-200 ease-in-out
-           focus:outline-none focus:ring-2 focus:ring-[#5B4FFF] focus:ring-offset-2
-           inline-flex items-center justify-center
-           text-sm leading-5 cursor-pointer;
+    @apply font-medium px-4 py-2 rounded-md border transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 inline-flex items-center justify-center text-sm leading-5 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50;
+    background: var(--accent);
+    color: var(--accent-foreground);
+    border-color: transparent;
+  }
+
+  .button-primary:hover,
+  .button-primary:focus {
+    background: #d3f020;
+  }
+
+  .button-primary:active {
+    background: #bddb13;
+  }
+
+  .button-primary:focus {
+    --tw-ring-color: rgba(224, 255, 50, 0.45);
+    --tw-ring-offset-color: var(--background);
   }
 
   .button-outline {
-    @apply flex flex-row items-center
-           px-4 py-2 gap-1 cursor-pointer
-           h-9 rounded-full
-           bg-transparent border border-[#5B4FFF]
-           text-[#5B4FFF] font-medium text-sm leading-tight
-           hover:bg-[#5B4FFF] hover:text-white
-           focus:bg-[#5B4FFF] focus:text-white
-           active:bg-[#4A3EE6]
-           focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2
-           transition-all duration-200 ease-in-out
-           disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply flex flex-row items-center px-4 py-2 gap-1 cursor-pointer h-9 rounded-full font-medium text-sm leading-tight transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed;
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+  }
+
+  .button-outline:hover,
+  .button-outline:focus {
+    background: var(--accent);
+    color: var(--accent-foreground);
+    --tw-ring-color: rgba(224, 255, 50, 0.45);
+    --tw-ring-offset-color: var(--background);
+  }
+
+  .button-outline:active {
+    background: #bddb13;
+    color: var(--accent-foreground);
   }
 
   .button {
-    @apply flex flex-row items-center
-           px-3 py-2 gap-3 cursor-pointer
-           bg-white border border-[#E2E3F0] rounded-xl
-           text-[#040217] font-normal text-base leading-6
-           hover:bg-gray-50 hover:border-gray-300
-           focus:bg-gray-50 focus:border-gray-300
-           active:bg-gray-100
-           focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2
-           transition-all duration-200 ease-in-out
-           disabled:opacity-50 disabled:cursor-not-allowed
-           box-border;
+    @apply flex flex-row items-center px-3 py-2 gap-3 cursor-pointer rounded-xl font-normal text-base leading-6 transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed box-border;
+    background: var(--surface-elevated);
+    border: 1px solid var(--border);
+    color: var(--foreground);
+  }
+
+  .button:hover,
+  .button:focus {
+    background: #1d2432;
+    border-color: #3a455d;
+    --tw-ring-color: rgba(224, 255, 50, 0.25);
+    --tw-ring-offset-color: var(--background);
+  }
+
+  .button:active {
+    background: #222a38;
   }
 
   .text-primary {
-    @apply text-[#5B4FFF];
+    color: var(--accent);
   }
   .border-primary {
-    @apply border-[#5B4FFF];
+    border-color: var(--accent);
   }
 
   .loader-overlay {
-    @apply absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center bg-white/30;
+    @apply absolute left-0 top-0 z-10 flex h-full w-full items-center justify-center;
+    background: rgba(9, 12, 18, 0.72);
     animation: fade-in 150ms ease-in forwards;
   }
 }

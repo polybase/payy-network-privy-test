@@ -16,11 +16,11 @@ interface ISection {
 
 const Section = ({ name, description, actions, children }: ISection) => {
   return (
-    <div className="py-4 my-4">
+    <div className="py-4 my-4 text-[var(--foreground)]">
       <div className="flex flex-col md:flex-row gap-2 md:items-center my-4">
         <h3 className="text-[20px] font-semibold">{name}</h3>
       </div>
-      <p className="text-[16px] font-light">{description}</p>
+      <p className="text-[16px] font-light text-[var(--muted)]">{description}</p>
 
       {children && <div className="my-4">{children}</div>}
 
